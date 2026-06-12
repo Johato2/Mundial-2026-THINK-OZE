@@ -1,0 +1,225 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { padding: 1rem 0; }
+.header { text-align: center; padding: 1.5rem 0 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; }
+.header h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); letter-spacing: 0.5px; }
+.header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+.tabs { display: flex; gap: 8px; padding: 0 0 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; flex-wrap: wrap; justify-content: center; }
+.tab { padding: 7px 18px; font-size: 14px; font-weight: 400; border-radius: var(--border-radius-md); cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.15s; }
+.tab.active { background: #1a6b3c; color: #fff; border-color: #1a6b3c; font-weight: 500; }
+.tab:hover:not(.active) { background: var(--color-background-secondary); }
+.progress-bar { display: flex; gap: 6px; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.progress-pill { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 500; }
+.groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.group-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+.group-header { font-size: 13px; font-weight: 500; color: #1a6b3c; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.group-header i { font-size: 16px; }
+.team-list { list-style: none; margin-bottom: 12px; }
+.team-item { font-size: 14px; padding: 5px 0; color: var(--color-text-primary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 8px; }
+.team-item:last-child { border-bottom: none; }
+.team-item .num { font-size: 11px; color: var(--color-text-tertiary); min-width: 14px; }
+.picks-section { margin-top: 8px; }
+.picks-label { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.pick-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.person-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; min-width: 74px; text-align: center; }
+.pick-selects { display: flex; gap: 6px; flex: 1; }
+.pick-selects select { flex: 1; font-size: 12px; padding: 4px 6px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); cursor: pointer; }
+.pick-selects select:focus { outline: none; box-shadow: 0 0 0 2px #1a6b3c44; }
+.overview-section { padding: 0; }
+.overview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.overview-table th { text-align: left; padding: 8px 10px; color: var(--color-text-secondary); font-weight: 500; border-bottom: 0.5px solid var(--color-border-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.overview-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: top; }
+.overview-table tr:last-child td { border-bottom: none; }
+.overview-table .group-col { font-weight: 500; color: #1a6b3c; white-space: nowrap; }
+.pick-chip { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin: 1px 2px; white-space: nowrap; }
+.empty-pick { color: var(--color-text-tertiary); font-style: italic; font-size: 12px; }
+.done-badge { font-size: 10px; padding: 2px 7px; border-radius: 10px; background: #e6f4ed; color: #1a6b3c; font-weight: 500; margin-left: 6px; }
+.stats-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 20px; text-align: center; min-width: 90px; }
+.stat-num { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.stat-lbl { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1><i class="ti ti-ball-football" aria-hidden="true" style="font-size:20px; vertical-align:-2px; margin-right:6px; color:#c9a227;"></i>Mundial 2026 — typowanie</h1>
+    <p>Patryk S · Patryk K · Kuba &nbsp;|&nbsp; Każdy wybiera po 2 drużyny z grupy</p>
+  </div>
+
+  <div class="stats-row" id="statsRow"></div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="setTab('groups')"><i class="ti ti-layout-grid" aria-hidden="true" style="font-size:14px;vertical-align:-1px;margin-right:4px;"></i>Typuj grupy</div>
+    <div class="tab" onclick="setTab('overview')"><i class="ti ti-table" aria-hidden="true" style="font-size:14px;vertical-align:-1px;margin-right:4px;"></i>Porównaj typy</div>
+  </div>
+
+  <div id="groupsView" class="groups-grid"></div>
+  <div id="overviewView" class="overview-section" style="display:none;"></div>
+</div>
+
+<script>
+const PERSONS = [
+  { id: 'ps', name: 'Patryk S', color: '#1a6b3c', bg: '#e6f4ed', text: '#0f4826' },
+  { id: 'pk', name: 'Patryk K', color: '#c9a227', bg: '#fdf3d7', text: '#7a5e0a' },
+  { id: 'kuba', name: 'Kuba', color: '#2a5caa', bg: '#e6eef9', text: '#153270' },
+];
+
+const GROUPS = [
+  { id: 'A', teams: ['Meksyk','Korea Południowa','Czechy','RPA'] },
+  { id: 'B', teams: ['Kanada','Bośnia i Hercegowina','Szwajcaria'] },
+  { id: 'C', teams: ['Brazylia','Maroko','Haiti','Szkocja'] },
+  { id: 'D', teams: ['USA','Paragwaj','Australia','Turcja'] },
+  { id: 'E', teams: ['Niemcy','Curacao','WKS','Ekwador'] },
+  { id: 'F', teams: ['Holandia','Japonia','Szwecja','Tunezja'] },
+  { id: 'G', teams: ['Belgia','Egipt','Iran','Nowa Zelandia'] },
+  { id: 'H', teams: ['Hiszpania','Republika Zielonego Przylądka','Arabia Saudyjska','Urugwaj'] },
+  { id: 'I', teams: ['Francja','Senegal','Irak','Norwegia'] },
+  { id: 'J', teams: ['Argentyna','Algieria','Austria','Jordania'] },
+  { id: 'K', teams: ['Portugalia','DR Konga','Uzbekistan','Kolumbia'] },
+  { id: 'L', teams: ['Anglia','Chorwacja','Ghana','Panama'] },
+];
+
+function storageKey(personId, groupId, slot) {
+  return `m26_${personId}_${groupId}_${slot}`;
+}
+
+function getPick(personId, groupId, slot) {
+  return localStorage.getItem(storageKey(personId, groupId, slot)) || '';
+}
+
+function setPick(personId, groupId, slot, value) {
+  if (value) localStorage.setItem(storageKey(personId, groupId, slot), value);
+  else localStorage.removeItem(storageKey(personId, groupId, slot));
+}
+
+function countDone(personId) {
+  return GROUPS.filter(g => getPick(personId, g.id, 1) && getPick(personId, g.id, 2)).length;
+}
+
+function renderStats() {
+  const row = document.getElementById('statsRow');
+  row.innerHTML = PERSONS.map(p => {
+    const done = countDone(p.id);
+    return `<div class="stat-card">
+      <div class="stat-num" style="color:${p.color}">${done}<span style="font-size:14px;color:var(--color-text-secondary)">/${GROUPS.length}</span></div>
+      <div class="stat-lbl">${p.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function buildGroupCard(group) {
+  const teamOptions = `<option value="">— wybierz —</option>` + group.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+
+  const picksHtml = PERSONS.map(p => {
+    const v1 = getPick(p.id, group.id, 1);
+    const v2 = getPick(p.id, group.id, 2);
+    return `<div class="pick-row">
+      <span class="person-badge" style="background:${p.bg};color:${p.text};">${p.name}</span>
+      <div class="pick-selects">
+        <select data-person="${p.id}" data-group="${group.id}" data-slot="1" onchange="handleChange(this)">
+          ${group.teams.map(t => `<option value="${t}"${v1===t?' selected':''}>${t}</option>`).join('')}
+          ${v1 ? '' : `<option value="" selected>— wybierz —</option>`}
+        </select>
+        <select data-person="${p.id}" data-group="${group.id}" data-slot="2" onchange="handleChange(this)">
+          ${group.teams.map(t => `<option value="${t}"${v2===t?' selected':''}>${t}</option>`).join('')}
+          ${v2 ? '' : `<option value="" selected>— wybierz —</option>`}
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+
+  const allDone = PERSONS.every(p => getPick(p.id, group.id, 1) && getPick(p.id, group.id, 2));
+
+  return `<div class="group-card" id="card-${group.id}">
+    <div class="group-header">
+      <i class="ti ti-shirt-sport" aria-hidden="true"></i>
+      Grupa ${group.id}${allDone ? '<span class="done-badge">✓ gotowe</span>' : ''}
+    </div>
+    <ul class="team-list">
+      ${group.teams.map((t, i) => `<li class="team-item"><span class="num">${i+1}.</span>${t}</li>`).join('')}
+    </ul>
+    <div class="picks-section">
+      <div class="picks-label">Awans z grupy</div>
+      ${picksHtml}
+    </div>
+  </div>`;
+}
+
+function handleChange(sel) {
+  const personId = sel.dataset.person;
+  const groupId = sel.dataset.group;
+  const slot = parseInt(sel.dataset.slot);
+  const val = sel.value;
+
+  const otherSlot = slot === 1 ? 2 : 1;
+  const otherVal = getPick(personId, groupId, otherSlot);
+
+  if (val && val === otherVal) {
+    sel.value = '';
+    alert('Wybierz dwie różne drużyny!');
+    return;
+  }
+
+  setPick(personId, groupId, slot, val);
+  refreshCard(groupId);
+  renderStats();
+  if (document.getElementById('overviewView').style.display !== 'none') renderOverview();
+}
+
+function refreshCard(groupId) {
+  const group = GROUPS.find(g => g.id === groupId);
+  const card = document.getElementById('card-' + groupId);
+  if (card) card.outerHTML = buildGroupCard(group);
+  document.getElementById('card-' + groupId);
+}
+
+function renderGroups() {
+  document.getElementById('groupsView').innerHTML = GROUPS.map(buildGroupCard).join('');
+}
+
+function renderOverview() {
+  const html = `<table class="overview-table">
+    <thead>
+      <tr>
+        <th>Grupa</th>
+        ${PERSONS.map(p => `<th style="color:${p.color}">${p.name}</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${GROUPS.map(g => {
+        const cells = PERSONS.map(p => {
+          const v1 = getPick(p.id, g.id, 1);
+          const v2 = getPick(p.id, g.id, 2);
+          if (!v1 && !v2) return `<td><span class="empty-pick">brak typów</span></td>`;
+          return `<td>
+            ${v1 ? `<span class="pick-chip" style="background:${p.bg};color:${p.text};">${v1}</span>` : ''}
+            ${v2 ? `<span class="pick-chip" style="background:${p.bg};color:${p.text};">${v2}</span>` : ''}
+          </td>`;
+        }).join('');
+        return `<tr><td class="group-col"><i class="ti ti-shirt-sport" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:4px;"></i>Gr. ${g.id}</td>${cells}</tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+  document.getElementById('overviewView').innerHTML = html;
+}
+
+function setTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'groups') || (i === 1 && tab === 'overview'));
+  });
+  if (tab === 'groups') {
+    document.getElementById('groupsView').style.display = 'grid';
+    document.getElementById('overviewView').style.display = 'none';
+    renderGroups();
+  } else {
+    document.getElementById('groupsView').style.display = 'none';
+    document.getElementById('overviewView').style.display = 'block';
+    renderOverview();
+  }
+}
+
+renderStats();
+renderGroups();
+</script>
